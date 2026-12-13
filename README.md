@@ -249,6 +249,12 @@ The first photo is shown large. `video` takes a YouTube link or id, as does the 
 Every push to `main` runs `.github/workflows/pages.yml`: it runs the self-test, puts `web/`, `src/`
 and the three.js and Manifold files together and publishes them on GitHub Pages.
 
+## License
+
+The code is [MIT](LICENSE). The gallery's designs, STL files and photos (`web/gallery/`) are
+[CC BY 4.0](web/gallery/LICENSE.md): print, change and sell them, crediting Akashic Trance Machines.
+STL files you generate yourself are yours.
+
 ## Files
 
 - `src/music.js` – notes, scales (including quarter-tone maqam scales), temperaments
