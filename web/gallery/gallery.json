@@ -5,49 +5,39 @@
   },
   "flutes": [
     {
-      "id": "kaval-g4-gypsy",
-      "title": "Kaval in G4 – gypsy scale",
-      "about": "Fipple head glued on flush and as wide as the body, curved windway, exit and edge bowed 1 mm as on my wooden kaval. Bore 22, wall 4; the root is printed 20 cents flat and tuned by sanding the foot.",
-      "facts": "G4 · gypsy scale · 6 notes · 409 mm",
+      "id": "kaval-g4-egyptian",
+      "title": "Kaval in G4 – Egyptian scale",
+      "about": "The first flute printed with the generator. Fipple head with a tuning slide and the window at the back, as on a kaval; flat mouth end. Bore 18 mm, wall 3.5 mm, 418 mm long. Four finger holes and a thumb hole: G B C D D# and G5. These are the files that were printed (made with an earlier version of the generator); the design opens in the current generator.",
+      "facts": "G4 · Egyptian scale · 6 notes · 418 mm · 3 parts",
       "photos": [],
       "video": "",
       "printed": "",
-      "design": "kaval-g4-gypsy-design.json",
+      "design": "kaval-g4-egyptian-design.json",
       "files": [
         {
-          "file": "kaval-g4-gypsy-tied.stl",
-          "label": "All tied pieces in one print (13 ties)",
-          "size": 908084
+          "file": "kaval-g4-egyptian-head.stl",
+          "label": "Head (fipple, slides into body 1)",
+          "size": 81084
         },
         {
-          "file": "kaval-g4-gypsy-head.stl",
-          "label": "Head (single piece, also in the tied print)",
-          "size": 513984
+          "file": "kaval-g4-egyptian-body1.stl",
+          "label": "Body 1 (thumb hole)",
+          "size": 125484
         },
         {
-          "file": "kaval-g4-gypsy-body1.stl",
-          "label": "Body 1 (single piece, also in the tied print)",
-          "size": 115284
+          "file": "kaval-g4-egyptian-body2.stl",
+          "label": "Body 2 (four finger holes)",
+          "size": 136884
         },
         {
-          "file": "kaval-g4-gypsy-body2.stl",
-          "label": "Body 2 (single piece, also in the tied print)",
-          "size": 160684
-        },
-        {
-          "file": "kaval-g4-gypsy-body3.stl",
-          "label": "Body 3 (single piece, also in the tied print)",
-          "size": 115284
-        },
-        {
-          "file": "kaval-g4-gypsy-build-sheet.md",
+          "file": "kaval-g4-egyptian-build-sheet.md",
           "label": "Build sheet",
-          "size": 2556
+          "size": 2164
         },
         {
-          "file": "kaval-g4-gypsy-design.json",
+          "file": "kaval-g4-egyptian-design.json",
           "label": "Design (load it in the generator)",
-          "size": 2353
+          "size": 1519
         }
       ]
     }

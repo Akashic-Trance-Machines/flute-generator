@@ -1,0 +1,76 @@
+{
+  "name": "Kaval in G4 – Egyptian scale (printed)",
+  "head": "fipple",
+  "key": {
+    "note": "G",
+    "octave": 4
+  },
+  "a4": 440,
+  "temperament": "just",
+  "tempC": 26,
+  "scale": "egyptian",
+  "notes": [
+    0,
+    400,
+    500,
+    700,
+    800,
+    1200
+  ],
+  "thumbHole": true,
+  "lowerHand": 2,
+  "handSize": 1.1,
+  "holeMin": 5,
+  "holeMax": 10.5,
+  "holeDiameters": null,
+  "holeAngles": null,
+  "bore": 18,
+  "wall": 3.5,
+  "maxSegment": 208,
+  "holeUndersize": 0.5,
+  "holeChamfer": 0.8,
+  "includeHead": true,
+  "joint": {
+    "length": 18,
+    "clearance": 0.2,
+    "wall": 2.4
+  },
+  "slide": {
+    "length": 26,
+    "nominal": 5
+  },
+  "fipple": {
+    "windwayLength": 20,
+    "windwayHeightIn": 2.1,
+    "windwayHeightOut": 1,
+    "windowWidth": 8,
+    "windowLength": 8,
+    "edgeThickness": 0.5,
+    "rampAngle": 20,
+    "beak": false,
+    "windowBack": true
+  },
+  "naf": {
+    "sacLength": 70,
+    "breathHole": 6,
+    "flueLength": 10,
+    "flueDepth": 1.1,
+    "windowWidth": 8,
+    "windowLength": 5.5,
+    "edgeThickness": 0.5,
+    "rampAngle": 22
+  },
+  "clarinet": {
+    "socketDiameter": 22.4,
+    "socketDepth": 18,
+    "mouthpieceBore": 15,
+    "pullOut": 1.5
+  },
+  "cal": {
+    "windowFactor": 1,
+    "mouthpieceLength": 80,
+    "holeExtra": 0,
+    "holeExtras": null
+  },
+  "about": "The design of the first printed kaval: fipple head with a tuning slide, window at the back, bore 18, wall 3.5, four finger holes and a thumb hole. Holes play G B C D D# and the thumb hole G5."
+}
