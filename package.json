@@ -1,0 +1,16 @@
+{
+  "name": "flute-generator",
+  "version": "0.1.0",
+  "description": "Parametric generator for 3D-printable flutes: fipple (kaval style), Native American style and clarinet-mouthpiece instruments",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "generate": "node src/cli.mjs",
+    "test": "node test/selftest.mjs"
+  },
+  "dependencies": {
+    "manifold-3d": "^4.0.0",
+    "three": "^0.170.0"
+  }
+}

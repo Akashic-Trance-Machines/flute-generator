@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flute Generator</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/build/three.module.js",
+          "three/addons/": "./vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>Flute Generator</h1>
+      <label class="preset">Start from <select id="preset"></select></label>
+      <span class="spacer"></span>
+      <a class="navlink" href="gallery.html" title="Printed flutes with their files">Gallery</a>
+      <button id="saveSpec" class="ghost" title="Save this design as a file you can load again">Save design</button>
+      <label class="ghost filebtn" title="Load a design saved earlier">Load design<input id="loadSpec" type="file" accept=".json,application/json" hidden /></label>
+      <button id="downloadAll" class="primary">Download STL files</button>
+    </header>
+    <main>
+      <aside id="controls"></aside>
+      <section id="stage">
+        <div id="viewWrap">
+          <div id="view3d"></div>
+          <div id="viewbar">
+            <div class="seg" id="viewMode">
+              <button data-mode="assembled" class="on">Assembled</button>
+              <button data-mode="exploded">Exploded</button>
+              <button data-mode="print">Print layout</button>
+              <button data-mode="mouth" title="Technical drawing of the mouthpiece">Mouthpiece</button>
+            </div>
+            <span id="summary"></span>
+          </div>
+          <div id="bigDrawing" hidden></div>
+          <div id="busy" hidden>Building…</div>
+        </div>
+        <div id="warnings"></div>
+        <div id="panel">
+          <nav id="tabs">
+            <button data-tab="play" class="on">Notes &amp; fingering</button>
+            <button data-tab="dims">Dimensions</button>
+            <button data-tab="tune">Tune after printing</button>
+            <button data-tab="print">Print</button>
+            <button data-tab="tuner">Tuner</button>
+          </nav>
+          <div id="tab-play" class="tab"></div>
+          <div id="tab-dims" class="tab" hidden></div>
+          <div id="tab-tune" class="tab" hidden></div>
+          <div id="tab-print" class="tab" hidden></div>
+          <div id="tab-tuner" class="tab" hidden></div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

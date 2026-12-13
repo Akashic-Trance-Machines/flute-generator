@@ -1,0 +1,55 @@
+{
+  "video": {
+    "youtube": "",
+    "title": "The flute generator and a printed flute being played"
+  },
+  "flutes": [
+    {
+      "id": "kaval-g4-gypsy",
+      "title": "Kaval in G4 – gypsy scale",
+      "about": "Fipple head glued on flush and as wide as the body, curved windway, exit and edge bowed 1 mm as on my wooden kaval. Bore 22, wall 4; the root is printed 20 cents flat and tuned by sanding the foot.",
+      "facts": "G4 · gypsy scale · 6 notes · 409 mm",
+      "photos": [],
+      "video": "",
+      "printed": "",
+      "design": "kaval-g4-gypsy-design.json",
+      "files": [
+        {
+          "file": "kaval-g4-gypsy-tied.stl",
+          "label": "All tied pieces in one print (13 ties)",
+          "size": 908084
+        },
+        {
+          "file": "kaval-g4-gypsy-head.stl",
+          "label": "Head (single piece, also in the tied print)",
+          "size": 513984
+        },
+        {
+          "file": "kaval-g4-gypsy-body1.stl",
+          "label": "Body 1 (single piece, also in the tied print)",
+          "size": 115284
+        },
+        {
+          "file": "kaval-g4-gypsy-body2.stl",
+          "label": "Body 2 (single piece, also in the tied print)",
+          "size": 160684
+        },
+        {
+          "file": "kaval-g4-gypsy-body3.stl",
+          "label": "Body 3 (single piece, also in the tied print)",
+          "size": 115284
+        },
+        {
+          "file": "kaval-g4-gypsy-build-sheet.md",
+          "label": "Build sheet",
+          "size": 2556
+        },
+        {
+          "file": "kaval-g4-gypsy-design.json",
+          "label": "Design (load it in the generator)",
+          "size": 2353
+        }
+      ]
+    }
+  ]
+}

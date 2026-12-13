@@ -1,0 +1,115 @@
+{
+  "name": "Kaval G4 gypsy – my template",
+  "head": "fipple",
+  "key": {
+    "note": "G",
+    "octave": 4
+  },
+  "a4": 440,
+  "temperament": "just",
+  "tempC": 26,
+  "scale": "gypsy",
+  "notes": [
+    0,
+    200,
+    300,
+    600,
+    700,
+    800
+  ],
+  "thumbHole": false,
+  "lowerHand": 2,
+  "handSize": 1,
+  "holeMin": 7.5,
+  "holeMax": 10.5,
+  "holeDiameters": null,
+  "holeAngles": null,
+  "bore": 22,
+  "wall": 4,
+  "maxSegment": 200,
+  "holeUndersize": 0.5,
+  "holeChamfer": 0.8,
+  "includeHead": true,
+  "joint": {
+    "length": 18,
+    "clearance": 0.2,
+    "minWall": 1.6
+  },
+  "ties": {
+    "enabled": true,
+    "spacing": 35,
+    "gap": 8
+  },
+  "slide": {
+    "length": 26,
+    "nominal": 5
+  },
+  "headJoint": "glued",
+  "rootFlat": 20,
+  "fipple": {
+    "windwayLength": 16,
+    "windwayHeightIn": 2,
+    "windwayHeightOut": 1.4,
+    "windowWidth": 8,
+    "windowLength": 5.727272727272727,
+    "edgeThickness": 0.5,
+    "rampAngle": 25,
+    "beak": false,
+    "beakLength": 18,
+    "beakTip": 2.5,
+    "beakCurve": 0.8,
+    "beakWidth": 0,
+    "windwayCurved": true,
+    "windwayShape": "curved",
+    "windwayArch": 0,
+    "windowBow": 1,
+    "edgeBow": 1,
+    "headSlim": true,
+    "windowBack": true
+  },
+  "whistle": {
+    "windwayLength": 26,
+    "windwayHeightIn": 1.4,
+    "windwayHeightOut": 1.1,
+    "windowWidth": 10.5,
+    "windowLength": 6.5,
+    "edgeThickness": 0.5,
+    "rampAngle": 14,
+    "beak": true,
+    "beakLength": 24,
+    "beakTip": 2,
+    "beakCurve": 0.85,
+    "beakWidth": 0,
+    "windwayCurved": false,
+    "windwayShape": null,
+    "windwayArch": 0,
+    "windowBow": 0,
+    "edgeBow": 0,
+    "headSlim": false,
+    "windowBack": false
+  },
+  "naf": {
+    "sacLength": 70,
+    "breathHole": 6,
+    "flueLength": 10,
+    "flueDepth": 1.1,
+    "windowWidth": 8,
+    "windowLength": 5.5,
+    "edgeThickness": 0.5,
+    "rampAngle": 22,
+    "headSlim": false
+  },
+  "clarinet": {
+    "socketDiameter": 22.4,
+    "socketDepth": 18,
+    "mouthpieceBore": 15,
+    "pullOut": 1.5
+  },
+  "cal": {
+    "windowFactor": 0.98,
+    "mouthpieceLength": 80,
+    "holeExtra": 3.82,
+    "holeExtras": null
+  },
+  "about": "Fipple head glued on flush and as wide as the body, curved windway, exit and edge bowed 1 mm as on my wooden kaval. Bore 22, wall 4; the root is printed 20 cents flat and tuned by sanding the foot."
+}
