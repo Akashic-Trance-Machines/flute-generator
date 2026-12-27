@@ -272,6 +272,38 @@ The first photo is shown large. `video` takes a YouTube link or id, as does the 
 Every push to `main` runs `.github/workflows/pages.yml`: it runs the self-test, puts `web/`, `src/`
 and the three.js and Manifold files together and publishes them on GitHub Pages.
 
+## Sources
+
+What the calculations and the flute knowledge are based on.
+
+**The acoustic model.** Hole positions and pitches come from a one-dimensional model of the air column (transmission-line method), solved for the frequencies at which the tube resonates.
+
+- Tone holes, open and closed: [A. Lefebvre, G. P. Scavone, “Characterization of woodwind instrument toneholes with the finite element method”, *J. Acoust. Soc. Am.* 131 (2012), 3153–3163](https://doi.org/10.1121/1.3685481)
+- End correction at the open foot: [J.-P. Dalmont, C. J. Nederveen, N. Joly, “Radiation impedance of tubes with different flanges: numerical and experimental investigations”, *J. Sound Vib.* 244 (2001), 505–534](https://doi.org/10.1006/jsvi.2000.3487)
+- Losses at the bore wall: [N. H. Fletcher, T. D. Rossing, *The Physics of Musical Instruments*, 2nd ed., Springer (1998), chapter 8](https://doi.org/10.1007/978-0-387-21603-4)
+- Open-hole cutoff frequency, used for the hole size advice: [A. H. Benade, “On the mathematical theory of woodwind finger holes”, *J. Acoust. Soc. Am.* 32 (1960), 1591–1608](https://doi.org/10.1121/1.1907968)
+
+**The tuner.**
+
+- Pitch detection: P. McLeod, G. Wyvill, “A smarter way to find pitch”, *Proc. International Computer Music Conference* (2005), 138–141
+
+**Instruments and makers.**
+
+- Kaval: Toon Nelissen's own wooden Moldavian kaval in D (hole layout, scale, window at the back, bowed edge and windway exit), and the lengths of kavals in A, B, C, D and E to check the model
+- Kaval, background: [Duke University Musical Instrument Collections, Caval](https://sites.duke.edu/dumic/instruments/woodwinds/east-europe-and-north-asia/caval-wooden-flute/)
+- Egyptian Clarinet, scale and key: [Leo Flutes: measured from the sound sample of the hybrid](https://www.youtube.com/watch?v=yeOkewGXjew)
+- Egyptian Clarinet, second sample: [Leo Flutes: measured from the sound sample of the hardwood edition](https://www.youtube.com/watch?v=-h_EA4IB9Ks)
+- Whistle windway shapes: [Chiff & Fipple forum, players and makers on flat, curved and D-shaped windways](https://www.chiffandfipple.com/t/wtt-1-windway-shape/6889)
+- Whistle windway length and beak: [Chiff & Fipple forum, short and long windways](https://www.chiffandfipple.com/t/short-v-long-windways-beaks/95901)
+- Low whistle dimensions: [Chiff & Fipple forum, low D plans and dimensions](https://www.chiffandfipple.com/t/low-d-whistle-plans-or-dimensions/149290)
+
+**Software.**
+
+- Solid modelling: [Manifold](https://github.com/elalish/manifold)
+- 3D view: [three.js](https://threejs.org)
+
+**What is not from a source.** Not everything has a published source. The bore, wall and hole size zones and the descriptions of their tone are rules of thumb. The acoustic heights of the window and of the clarinet mouthpiece are estimates, which is why the generator lets you tune with the notes you measure on your own print. Mistakes are the generator's, not those of the authors listed here.
+
 ## Credits
 
 Idea and design by Toon Nelissen, [Akashic Trance Machines](https://github.com/Akashic-Trance-Machines).

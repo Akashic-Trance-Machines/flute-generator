@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flute Generator – Sources</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="gallery.css" />
+  </head>
+  <body class="gallerypage">
+    <header>
+      <h1>Flute Generator</h1>
+      <span class="muted">Sources</span>
+      <span class="spacer"></span>
+      <a class="navlink" href="gallery.html">Gallery</a>
+      <a class="navlink" href="./">Open the generator</a>
+    </header>
+    <div class="gwrap sources">
+      <p class="lead">What the calculations and the flute knowledge in this generator are based on.</p>
+      <h2>The acoustic model</h2>
+      <p>Hole positions and pitches come from a one-dimensional model of the air column (transmission-line method), solved for the frequencies at which the tube resonates.</p>
+      <ul>
+        <li><b>Tone holes, open and closed:</b> <a href="https://doi.org/10.1121/1.3685481">A. Lefebvre, G. P. Scavone, “Characterization of woodwind instrument toneholes with the finite element method”, <i>J. Acoust. Soc. Am.</i> 131 (2012), 3153–3163</a></li>
+        <li><b>End correction at the open foot:</b> <a href="https://doi.org/10.1006/jsvi.2000.3487">J.-P. Dalmont, C. J. Nederveen, N. Joly, “Radiation impedance of tubes with different flanges: numerical and experimental investigations”, <i>J. Sound Vib.</i> 244 (2001), 505–534</a></li>
+        <li><b>Losses at the bore wall:</b> <a href="https://doi.org/10.1007/978-0-387-21603-4">N. H. Fletcher, T. D. Rossing, <i>The Physics of Musical Instruments</i>, 2nd ed., Springer (1998), chapter 8</a></li>
+        <li><b>Open-hole cutoff frequency, used for the hole size advice:</b> <a href="https://doi.org/10.1121/1.1907968">A. H. Benade, “On the mathematical theory of woodwind finger holes”, <i>J. Acoust. Soc. Am.</i> 32 (1960), 1591–1608</a></li>
+      </ul>
+      <h2>The tuner</h2>
+      <ul>
+        <li><b>Pitch detection:</b> P. McLeod, G. Wyvill, “A smarter way to find pitch”, <i>Proc. International Computer Music Conference</i> (2005), 138–141</li>
+      </ul>
+      <h2>Instruments and makers</h2>
+      <ul>
+        <li><b>Kaval:</b> Toon Nelissen's own wooden Moldavian kaval in D (hole layout, scale, window at the back, bowed edge and windway exit), and the lengths of kavals in A, B, C, D and E to check the model</li>
+        <li><b>Kaval, background:</b> <a href="https://sites.duke.edu/dumic/instruments/woodwinds/east-europe-and-north-asia/caval-wooden-flute/">Duke University Musical Instrument Collections, Caval</a></li>
+        <li><b>Egyptian Clarinet, scale and key:</b> <a href="https://www.youtube.com/watch?v=yeOkewGXjew">Leo Flutes: measured from the sound sample of the hybrid</a></li>
+        <li><b>Egyptian Clarinet, second sample:</b> <a href="https://www.youtube.com/watch?v=-h_EA4IB9Ks">Leo Flutes: measured from the sound sample of the hardwood edition</a></li>
+        <li><b>Whistle windway shapes:</b> <a href="https://www.chiffandfipple.com/t/wtt-1-windway-shape/6889">Chiff &amp; Fipple forum, players and makers on flat, curved and D-shaped windways</a></li>
+        <li><b>Whistle windway length and beak:</b> <a href="https://www.chiffandfipple.com/t/short-v-long-windways-beaks/95901">Chiff &amp; Fipple forum, short and long windways</a></li>
+        <li><b>Low whistle dimensions:</b> <a href="https://www.chiffandfipple.com/t/low-d-whistle-plans-or-dimensions/149290">Chiff &amp; Fipple forum, low D plans and dimensions</a></li>
+      </ul>
+      <h2>Software</h2>
+      <ul>
+        <li><b>Solid modelling:</b> <a href="https://github.com/elalish/manifold">Manifold</a></li>
+        <li><b>3D view:</b> <a href="https://threejs.org">three.js</a></li>
+      </ul>
+      <h2>What is not from a source</h2>
+      <p>Not everything has a published source. The bore, wall and hole size zones and the descriptions of their tone are rules of thumb. The acoustic heights of the window and of the clarinet mouthpiece are estimates, which is why the generator lets you tune with the notes you measure on your own print. Mistakes are the generator's, not those of the authors listed here.</p>
+      <p class="muted foot">Idea and design by <b>Toon Nelissen</b>, <a href="https://github.com/Akashic-Trance-Machines">Akashic Trance Machines</a> · Vibe coded with <a href="https://claude.com/claude-code">Claude Code</a></p>
+    </div>
+  </body>
+</html>

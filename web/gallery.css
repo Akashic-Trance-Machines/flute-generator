@@ -22,3 +22,7 @@ body.gallerypage { display: block; height: auto; }
 a.open { display: inline-block; background: var(--accent); color: var(--accent-ink) !important; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; }
 .foot { margin-top: 24px; font-size: 13px; }
 @media (max-width: 760px) { .flute { grid-template-columns: 1fr; } }
+.sources { max-width: 860px; line-height: 1.5; }
+.sources h2 { font-size: 16px; margin: 26px 0 6px; }
+.sources ul { margin: 0; padding-left: 20px; }
+.sources li { padding: 3px 0; }
