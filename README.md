@@ -272,6 +272,11 @@ The first photo is shown large. `video` takes a YouTube link or id, as does the 
 Every push to `main` runs `.github/workflows/pages.yml`: it runs the self-test, puts `web/`, `src/`
 and the three.js and Manifold files together and publishes them on GitHub Pages.
 
+## Credits
+
+Idea and design by Toon Nelissen, [Akashic Trance Machines](https://github.com/Akashic-Trance-Machines).
+Vibe coded with [Claude Code](https://claude.com/claude-code).
+
 ## License
 
 The code is [MIT](LICENSE). The gallery's designs, STL files and photos (`web/gallery/`) are

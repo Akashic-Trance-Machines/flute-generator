@@ -228,3 +228,6 @@ button.reg { padding: 2px 8px; font-variant-numeric: tabular-nums; }
 .pat .art { display: block; aspect-ratio: 40 / 17.6; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
 .pat .art svg { display: block; width: 100%; height: 100%; }
 input[type=color] { width: 48px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+
+.credit { flex: none; padding: 5px 16px; font-size: 12px; color: var(--muted); background: var(--panel); border-top: 1px solid var(--line); text-align: right; }
+.credit a { color: var(--accent); }
