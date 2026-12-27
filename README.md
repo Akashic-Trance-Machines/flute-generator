@@ -291,8 +291,6 @@ What the calculations and the flute knowledge are based on.
 
 - Kaval: Toon Nelissen's own wooden Moldavian kaval in D (hole layout, scale, window at the back, bowed edge and windway exit), and the lengths of kavals in A, B, C, D and E to check the model
 - Kaval, background: [Duke University Musical Instrument Collections, Caval](https://sites.duke.edu/dumic/instruments/woodwinds/east-europe-and-north-asia/caval-wooden-flute/)
-- Egyptian Clarinet, scale and key: [Leo Flutes: measured from the sound sample of the hybrid](https://www.youtube.com/watch?v=yeOkewGXjew)
-- Egyptian Clarinet, second sample: [Leo Flutes: measured from the sound sample of the hardwood edition](https://www.youtube.com/watch?v=-h_EA4IB9Ks)
 - Whistle windway shapes: [Chiff & Fipple forum, players and makers on flat, curved and D-shaped windways](https://www.chiffandfipple.com/t/wtt-1-windway-shape/6889)
 - Whistle windway length and beak: [Chiff & Fipple forum, short and long windways](https://www.chiffandfipple.com/t/short-v-long-windways-beaks/95901)
 - Low whistle dimensions: [Chiff & Fipple forum, low D plans and dimensions](https://www.chiffandfipple.com/t/low-d-whistle-plans-or-dimensions/149290)
