@@ -113,12 +113,8 @@ The app starts from *Kaval G4 gypsy – my template*: a kaval-style fipple in G4
 head glued on flush and as wide as the body, curved windway, exit and edge bowed 1 mm as on my wooden kaval, the
 root printed 20 cents flat. A design saved in the browser still opens as it was.
 
-The *Egyptian Clarinet – low C#* preset reproduces the Leo Flutes "Egyptian Clarinet". Measured from the two sound samples on the product pages:
-
-| | Notes | Scale |
-|---|---|---|
-| Hybrid (low C#, A = 440) | C#3 F3 F#3 G#3 A3 C#4 | 1 – 3 – 4 – 5 – ♭6 – 8 |
-| Premium hardwood | same scale, root ≈ D3 + 35 cents | 1 – 3 – 4 – 5 – ♭6 – 8 |
+The *Egyptian Clarinet – low C#* preset is a clarinet mouthpiece on a slim body that plays C#3 F3 F#3 G#3 A3 C#4
+(A = 440), scale degrees 1 – 3 – 4 – 5 – ♭6 – 8. There is also a version a semitone higher, in D.
 
 Four front holes in two close pairs (3/4 and 5/♭6) plus a thumb hole for the octave: six notes, lift one finger at a time.
 

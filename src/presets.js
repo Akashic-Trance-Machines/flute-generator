@@ -48,14 +48,14 @@ export const PRESETS = {
   },
   'egyptian-clarinet': {
     name: 'Egyptian Clarinet – low C#',
-    about: 'Clarinet mouthpiece on a slim body. Scale and key measured from the Leo Flutes hybrid sound sample: C#3 F3 F#3 G#3 A3 C#4.',
+    about: 'Clarinet mouthpiece on a slim body. Plays C#3 F3 F#3 G#3 A3 C#4.',
     head: 'clarinet',
     key: { note: 'C#', octave: 3 },
     ...EGYPTIAN,
   },
   'egyptian-clarinet-d': {
     name: 'Egyptian Clarinet – low D',
-    about: 'Same instrument a semitone higher, close to the hardwood edition.',
+    about: 'Same instrument a semitone higher.',
     head: 'clarinet',
     key: { note: 'D', octave: 3 },
     ...EGYPTIAN,
