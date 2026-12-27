@@ -8,7 +8,8 @@ import { TECHNIQUES, addOps, shapeText } from './src/filing.js';
 import { headDrawing } from './headdrawing.js';
 import { Tuner } from './tuner.js';
 import { freqToName } from './src/music.js';
-import { createGeometry, toSTL, toZip } from './src/geometry.js';
+import { createGeometry, partFiles, toZip } from './src/geometry.js';
+import { PATTERNS, MARKS, FINISHES, patternSvg, markScaleText } from './src/decor.js';
 import { PRESETS } from './src/presets.js';
 import { report, fileBase } from './src/report.js';
 
@@ -120,7 +121,8 @@ const SETTINGS_TABS = [
   ['mouth', 'Mouthpiece'],
   ['finger', 'Fingering'],
   ['body', 'Body'],
-  ['print', 'Print settings'],
+  ['decor', 'Decoration'],
+  ['print', 'Print'],
 ];
 const TAB_STORE = 'flute-generator-settings-tab';
 state.stab = SETTINGS_TABS.some(([id]) => id === localStorage.getItem(TAB_STORE)) ? localStorage.getItem(TAB_STORE) : 'tuning';
@@ -143,7 +145,7 @@ function renderControls() {
     SETTINGS_TABS.map(([id, title]) => el('button', { class: state.stab === id ? 'on' : '', role: 'tab', 'aria-selected': state.stab === id ? 'true' : 'false', onclick: () => openSettings(id) }, title)),
   );
   const pane = el('div', { class: 'spane' });
-  ({ tuning: tuningSettings, mouth: mouthSettings, finger: fingerSettings, body: bodySettings, print: printSettings })[state.stab](pane, state.spec);
+  ({ tuning: tuningSettings, mouth: mouthSettings, finger: fingerSettings, body: bodySettings, decor: decorSettings, print: printSettings })[state.stab](pane, state.spec);
   root.replaceChildren(nav, pane);
 }
 
@@ -434,6 +436,86 @@ function bodySettings(root, s) {
   root.append(num('Joint minimum wall (mm)', () => s.joint.minWall, (v) => (s.joint.minWall = v), { min: 0.8, max: 4, step: 0.1, hint: 'tenon and socket each; a wall of twice this stays straight' }));
   root.append(num('Joint clearance (mm)', () => s.joint.clearance, (v) => (s.joint.clearance = v), { min: 0, max: 0.6, step: 0.05, hint: 'on the diameter, room for glue' }));
   root.append(num('Joint length (mm)', () => s.joint.length, (v) => (s.joint.length = v), { min: 8, max: 30, step: 1, hint: 'depth of the glued overlap' }));
+}
+
+// Which ring the pattern thumbnails set: 'both', 'ringHead' or 'ringHoles'.
+state.ringPlace = 'both';
+
+function decorSettings(root, s) {
+  const d = s.decor;
+  const finishes = Object.entries(FINISHES);
+  const ground = d.baseColor || '#d9a56c';
+  root.append(el('h2', {}, 'Root note'));
+  root.append(pick('Marking', [['none', 'None'], ...Object.entries(MARKS)], () => d.mark, (v) => (d.mark = v), 'on the back, near the foot'));
+  if (d.mark !== 'none') {
+    root.append(pick('Finish', finishes, () => d.markFinish, (v) => (d.markFinish = v)));
+    root.append(num('Letter height (mm)', () => d.markSize, (v) => (d.markSize = v), { min: 6, max: 16, step: 1, hint: 'made smaller when there is no room' }));
+    if (d.mark === 'scale') {
+      const input = el('input', { type: 'text', value: d.markText, maxlength: 24, placeholder: markScaleText({ ...s, decor: { ...d, markText: '' } }) || 'text', style: 'width:150px' });
+      input.addEventListener('change', () => {
+        d.markText = input.value.trim();
+        changed();
+      });
+      root.append(el('label', { class: 'field' }, el('span', {}, 'Second line', el('small', {}, 'empty = the name of the scale')), input));
+    }
+  }
+
+  root.append(el('h2', {}, 'Pattern rings'));
+  const places = [['both', 'Both'], ['ringHead', 'Below the head'], ['ringHoles', 'Above the holes']];
+  root.append(
+    el('div', { class: 'seg ringplace', role: 'group', 'aria-label': 'Ring to change' }, places.map(([id, t]) => el('button', { class: state.ringPlace === id ? 'on' : '', 'aria-pressed': String(state.ringPlace === id), onclick: () => ((state.ringPlace = id), renderControls()) }, t))),
+  );
+  const keys = state.ringPlace === 'both' ? ['ringHead', 'ringHoles'] : [state.ringPlace];
+  const thumb = (id, name, art) =>
+    el(
+      'button',
+      {
+        class: 'pat' + (keys.every((k) => d[k] === id) ? ' on' : ''),
+        'aria-pressed': String(keys.every((k) => d[k] === id)),
+        onclick: () => {
+          for (const k of keys) d[k] = id;
+          changed(true);
+        },
+      },
+      art,
+      el('span', {}, name),
+    );
+  const picture = (id) => {
+    const box = el('i', { class: 'art' });
+    box.innerHTML = patternSvg(id, { ink: d.color, ground, seed: d.seed, swap: d.ringSwap });
+    return box;
+  };
+  root.append(el('div', { class: 'pats' }, thumb('none', 'None', el('i', { class: 'art', style: `background:${ground}` })), ...Object.entries(PATTERNS).map(([id, p]) => thumb(id, p.name, picture(id)))));
+  const used = [d.ringHead, d.ringHoles];
+  if (used.some((r) => r !== 'none')) {
+    if (used.includes('beads')) {
+      root.append(num('Beadwork number', () => d.seed, (v) => (d.seed = Math.round(v)), { min: 1, max: 9999, step: 1, hint: 'every number is another pattern' }));
+      root.append(
+        el('button', {
+          onclick: () => {
+            d.seed = 1 + Math.floor(Math.random() * 9999);
+            changed(true);
+          },
+        }, 'New random beadwork'),
+      );
+    }
+    root.append(pick('Finish', finishes, () => d.ringFinish, (v) => (d.ringFinish = v)));
+    root.append(num('Pattern height (mm)', () => d.ringHeight, (v) => (d.ringHeight = v), { min: 9, max: 18, step: 1, hint: 'along the flute; the border lines come on top' }));
+    root.append(check('Swap the colours', () => d.ringSwap, (v) => (d.ringSwap = v), 'the background in the second colour'));
+  }
+
+  root.append(el('h2', {}, 'Colours on screen'));
+  const colour = (label, get, set) => {
+    const input = el('input', { type: 'color', value: get() });
+    input.addEventListener('change', () => {
+      set(input.value);
+      changed(true);
+    });
+    return el('label', { class: 'field' }, el('span', {}, label), input);
+  };
+  root.append(colour('Flute', () => ground, (v) => (d.baseColor = v)));
+  root.append(colour('Second colour', () => d.color, (v) => (d.color = v)));
+  root.append(el('p', { class: 'hint' }, 'Two colours: a flush inlay 0.8 mm deep, downloaded as a 3MF file with both colours. The flute prints standing up, so the printer changes filament on every layer of the decoration. Raised and engraved need one filament. The bore and the tuning stay the same.'));
 }
 
 function printSettings(root, s) {
@@ -749,15 +831,43 @@ function initView() {
 
 const COLORS = { 'fipple-head': 0xc98b54, 'naf-head': 0xc98b54, 'naf-block': 0x7a4a2a, body: 0xd9a56c, 'mouthpiece-ghost': 0x2b2b2e };
 
-function meshFor(data, kind, index) {
+function meshFor(data, kind, index, paint) {
   let g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(data.positions, 3));
   g.setIndex(new THREE.BufferAttribute(data.indices, 1));
   g = toCreasedNormals(g, Math.PI / 5);
-  const color = new THREE.Color(COLORS[kind] ?? 0xd9a56c);
-  if (kind === 'body' && index % 2 === 1) color.offsetHSL(0, 0, -0.035);
+  const own = kind !== 'mouthpiece-ghost' && design.spec.decor.baseColor;
+  const color = new THREE.Color(paint || own || (COLORS[kind] ?? 0xd9a56c));
+  if (!paint && !own && kind === 'body' && index % 2 === 1) color.offsetHSL(0, 0, -0.035);
   const mat = new THREE.MeshStandardMaterial({ color, roughness: kind === 'mouthpiece-ghost' ? 0.35 : 0.75, metalness: 0.02 });
   return new THREE.Mesh(g, mat);
+}
+
+/** On screen only: raised shapes a little lighter, engraved ones darker, so they can be seen. */
+function shadeRelief(mesh, part) {
+  const items = design.decor.filter((i) => i.part === part.id && i.finish !== 'two');
+  if (!items.length) return;
+  const pos = mesh.geometry.attributes.position;
+  const R = design.head.bodyOD / 2;
+  const colors = new Float32Array(pos.count * 3).fill(1);
+  for (let i = 0; i < pos.count; i += 3) {
+    const zs = [0, 1, 2].map((k) => pos.getZ(i + k));
+    const rs = [0, 1, 2].map((k) => Math.hypot(pos.getX(i + k), pos.getY(i + k)));
+    const item = items.find((it) => zs.every((z) => Math.abs(z - it.z) < it.half + 0.5));
+    if (!item) continue;
+    const up = item.finish === 'raised';
+    if (up ? Math.min(...rs) > R + 0.3 : Math.max(...rs) < R - 0.3 && Math.min(...rs) > R - 0.8) colors.fill(up ? 1.3 : 0.55, i * 3, i * 3 + 9);
+  }
+  mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  mesh.material.vertexColors = true;
+}
+
+/** A part with its decoration in the second colour. */
+function paintedMesh(data, ink, kind, index, part = null) {
+  const m = meshFor(data, kind, index);
+  if (part) shadeRelief(m, part);
+  if (ink) m.add(meshFor(ink, kind, index, design.spec.decor.color));
+  return m;
 }
 
 function renderScene() {
@@ -774,7 +884,7 @@ function renderScene() {
     // Parts standing on the bed as they should be printed.
     let x = 0;
     if (tied) {
-      const m = meshFor(tied.print, 'body', 0);
+      const m = paintedMesh(tied.print, tied.inkPrint, 'body', 0);
       m.rotation.x = -Math.PI / 2;
       m.position.x = tied.stats.size[0] / 2;
       x = tied.stats.size[0] + 22;
@@ -782,7 +892,7 @@ function renderScene() {
     }
     const printable = built.filter((b) => !b.part.ghost && !tied?.members.includes(b.part.id));
     printable.forEach((b, i) => {
-      const m = meshFor(b.print, b.part.kind, i);
+      const m = paintedMesh(b.print, b.inkPrint, b.part.kind, i);
       m.rotation.x = -Math.PI / 2; // print Z up -> scene Y up
       const w = b.stats.size[0];
       m.position.x = x + w / 2;
@@ -799,7 +909,7 @@ function renderScene() {
     let shift = 0;
     let bodyIndex = 0;
     built.forEach((b) => {
-      const m = meshFor(b.assembled, b.part.kind, bodyIndex);
+      const m = paintedMesh(b.assembled, b.ink, b.part.kind, bodyIndex, b.part);
       if (b.part.kind === 'body') bodyIndex++;
       if (mode === 'exploded') {
         if (b.part.kind === 'naf-block') m.position.y = 26;
@@ -1458,6 +1568,16 @@ function download(name, data, type = 'application/octet-stream') {
 // Downloads are named after what is selected: mouthpiece, lowest note and scale.
 const slug = () => fileBase(design.spec);
 
+// One colour: the STL. Two colours: a 3MF with both, or the two STL files that line up.
+function partButtons(stem, item, name) {
+  const files = () => partFiles(stem, item, design.spec.decor, name);
+  if (!item.inkPrint) return [el('button', { onclick: () => download(`${stem}.stl`, files()[0].data, 'model/stl') }, 'Download STL')];
+  return [
+    el('button', { onclick: () => download(files()[0].name, files()[0].data, 'model/3mf') }, 'Download 3MF, 2 colours'),
+    el('button', { onclick: () => download(`${stem}-2-stl.zip`, toZip(files().slice(1)), 'application/zip') }, 'As two STL files'),
+  ];
+}
+
 function renderPrint() {
   const root = $('#tab-print');
   const s = design.spec;
@@ -1468,7 +1588,7 @@ function renderPrint() {
           { class: 'part' },
           el('b', {}, 'All pieces, tied'),
           el('small', {}, `${tied.stats.size.map((v) => v.toFixed(0)).join(' × ')} mm · ${tied.ties} ties · ${(tied.stats.volume / 1000).toFixed(0)} cm³`),
-          el('button', { onclick: () => download(`${slug()}-tied.stl`, toSTL(tied.print, 'tied'), 'model/stl') }, 'Download STL'),
+          ...partButtons(`${slug()}-tied`, tied, 'tied'),
         ),
       ]
     : [];
@@ -1480,7 +1600,7 @@ function renderPrint() {
         { class: 'part' },
         el('b', {}, b.part.label + (tied?.members.includes(b.part.id) ? ' (alone)' : '')),
         el('small', {}, `${b.stats.size.map((v) => v.toFixed(0)).join(' × ')} mm · ${(b.stats.volume / 1000).toFixed(0)} cm³`),
-        el('button', { onclick: () => download(`${slug()}-${b.part.id}.stl`, toSTL(b.print, b.part.id), 'model/stl') }, 'Download STL'),
+        ...partButtons(`${slug()}-${b.part.id}`, b, b.part.id),
       ),
     );
   root.replaceChildren(
@@ -1496,6 +1616,7 @@ function renderPrint() {
           ? '“All pieces, tied” prints everything in one go, linked by thin ties every ' + s.ties.spacing + ' mm so nothing can tip over. Snip the ties at their thin neck with side cutters and sand the spots. Use the single pieces to reprint one part.'
           : 'Tall single pieces can tip over: use a brim, or switch on “Break-off ties between pieces”.',
       ),
+      ...(design.decor.some((i) => i.finish === 'two') ? [el('li', {}, 'Two colours: open the 3MF file and give the part “Decoration” its own filament. The main STL has recesses for the second colour, so do not print it on its own.')] : []),
       el('li', {}, '0.2 mm layers or finer, at least 3 walls, 5 mm brim. PLA works; wood-filled PLA or PETG feels warmer.'),
       el('li', {}, 'Bore and windway must be smooth and airtight. Leaky walls make a flute hard to play: print slowly and a little hot.'),
       el('li', {}, 'Dry-fit first, then glue the body pieces: a thin layer on the tenon, push in fully, line up the holes, wipe off what squeezes into the bore. ' + (s.head === 'clarinet' ? 'The mouthpiece cork goes into the top socket.' : design.head.glued ? 'The head has the same socket as the body joints: tune the root and the holes with it dry-fitted, then glue it on with the window lined up.' : 'Do not glue the head: its joint is the tuning slide and should slide but hold.')),
@@ -1949,13 +2070,14 @@ function wire() {
   });
   $('#downloadAll').addEventListener('click', () => {
     const single = built.filter((b) => !b.part.ghost);
+    const files1 = (b, folder = '') => partFiles(`${folder}${slug()}-${b.part.id}`, b, design.spec.decor, b.part.id);
     const files = tied
       ? [
-          { name: `${slug()}-tied.stl`, data: toSTL(tied.print, 'tied') },
-          ...single.filter((b) => !tied.members.includes(b.part.id)).map((b) => ({ name: `${slug()}-${b.part.id}.stl`, data: toSTL(b.print, b.part.id) })),
-          ...single.filter((b) => tied.members.includes(b.part.id)).map((b) => ({ name: `single-pieces/${slug()}-${b.part.id}.stl`, data: toSTL(b.print, b.part.id) })),
+          ...partFiles(`${slug()}-tied`, tied, design.spec.decor, 'tied'),
+          ...single.filter((b) => !tied.members.includes(b.part.id)).flatMap((b) => files1(b)),
+          ...single.filter((b) => tied.members.includes(b.part.id)).flatMap((b) => files1(b, 'single-pieces/')),
         ]
-      : single.map((b) => ({ name: `${slug()}-${b.part.id}.stl`, data: toSTL(b.print, b.part.id) }));
+      : single.flatMap((b) => files1(b));
     files.push({ name: `${slug()}-build-sheet.md`, data: report(design) });
     files.push({ name: `${slug()}-design.json`, data: JSON.stringify(design.spec, null, 2) });
     download(`${slug()}.zip`, toZip(files), 'application/zip');

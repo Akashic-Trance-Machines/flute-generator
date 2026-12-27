@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Module from 'manifold-3d';
 import { designInstrument } from './design.js';
-import { createGeometry, toSTL } from './geometry.js';
+import { createGeometry, partFiles } from './geometry.js';
 import { PRESETS } from './presets.js';
 import { report } from './report.js';
 
@@ -37,10 +37,14 @@ wasm.setup();
 const geo = createGeometry(wasm);
 const design = designInstrument(spec);
 let failed = false;
+const save = (stem, item, name) => {
+  for (const f of partFiles(stem, item, design.spec.decor, name)) fs.writeFileSync(path.join(outDir, f.name), f.data);
+};
 for (const part of design.parts) {
-  const { print, stats } = geo.buildPart(design, part);
+  const item = geo.buildPart(design, part);
+  const { stats } = item;
   const file = path.join(outDir, `${id}-${part.id}.stl`);
-  fs.writeFileSync(file, toSTL(print, part.id));
+  save(`${id}-${part.id}`, item, part.id);
   const ok = stats.status.includes('NoError') || stats.status === '0';
   if (!ok || stats.pieces !== 1) failed = true;
   console.log(`${path.basename(file).padEnd(40)} ${stats.size.map((v) => v.toFixed(1)).join(' x ')} mm  ${(stats.volume / 1000).toFixed(1)} cm3  ${stats.triangles} tri  ${stats.pieces === 1 ? 'one solid' : stats.pieces + ' PIECES'}`);
@@ -49,7 +53,7 @@ if (design.spec.ties?.enabled) {
   const tied = geo.buildTiedGroup(design, design.parts);
   if (tied) {
     const file = path.join(outDir, `${id}-tied.stl`);
-    fs.writeFileSync(file, toSTL(tied.print, 'tied'));
+    save(`${id}-tied`, tied, 'tied');
     if (tied.stats.pieces !== 1) failed = true;
     console.log(`${path.basename(file).padEnd(40)} ${tied.stats.size.map((v) => v.toFixed(1)).join(' x ')} mm  ${tied.ties} ties  ${tied.stats.pieces === 1 ? 'one solid' : tied.stats.pieces + ' PIECES'}`);
   }

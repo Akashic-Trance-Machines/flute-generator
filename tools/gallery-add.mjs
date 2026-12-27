@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Module from 'manifold-3d';
 import { designInstrument } from '../src/design.js';
-import { createGeometry, toSTL } from '../src/geometry.js';
+import { createGeometry, partFiles } from '../src/geometry.js';
 import { PRESETS } from '../src/presets.js';
 import { report } from '../src/report.js';
 
@@ -25,7 +25,7 @@ const spec = PRESETS[src] || JSON.parse(fs.readFileSync(src, 'utf8'));
 const galleryDir = path.join(root, 'web/gallery');
 const dir = path.join(galleryDir, id);
 fs.mkdirSync(dir, { recursive: true });
-for (const f of fs.readdirSync(dir)) if (/\.(stl|md)$/i.test(f) || f.endsWith('-design.json')) fs.rmSync(path.join(dir, f));
+for (const f of fs.readdirSync(dir)) if (/\.(stl|3mf|md)$/i.test(f) || f.endsWith('-design.json')) fs.rmSync(path.join(dir, f));
 
 const wasm = await Module();
 wasm.setup();
@@ -37,15 +37,20 @@ const write = (name, data, label) => {
   files.push({ file: name, label, size: Buffer.byteLength(data) });
   console.log(`  ${name}`);
 };
+// STL, or for a two-colour design also a 3MF and the second colour
+const writePart = (stem, item, name, label) => {
+  for (const f of partFiles(stem, item, design.spec.decor, name)) write(f.name, f.data, label + (f.name.endsWith('.3mf') ? ', both colours (3MF)' : f.name.endsWith('-colour2.stl') ? ', second colour' : item.inkPrint ? ', main colour' : ''));
+};
 let tied = null;
 if (design.spec.ties?.enabled) tied = geo.buildTiedGroup(design, design.parts);
-if (tied) write(`${id}-tied.stl`, toSTL(tied.print, 'tied'), `All tied pieces in one print (${tied.ties} ties)`);
+if (tied) writePart(`${id}-tied`, tied, 'tied', `All tied pieces in one print (${tied.ties} ties)`);
 for (const part of design.parts) {
   if (part.ghost) continue;
-  const { print, stats } = geo.buildPart(design, part);
+  const item = geo.buildPart(design, part);
+  const { stats } = item;
   if (stats.pieces !== 1) throw new Error(`${part.id} is not one solid`);
   const inTied = tied?.members.includes(part.id);
-  write(`${id}-${part.id}.stl`, toSTL(print, part.id), `${part.id.replace(/^(\w)(\D*)(\d*)$/, (m, a, b, n) => a.toUpperCase() + b + (n ? ' ' + n : ''))}${inTied ? ' (single piece, also in the tied print)' : ''}`);
+  writePart(`${id}-${part.id}`, item, part.id, `${part.id.replace(/^(\w)(\D*)(\d*)$/, (m, a, b, n) => a.toUpperCase() + b + (n ? ' ' + n : ''))}${inTied ? ' (single piece, also in the tied print)' : ''}`);
 }
 write(`${id}-build-sheet.md`, report(design), 'Build sheet');
 write(`${id}-design.json`, JSON.stringify(design.spec, null, 2), 'Design (load it in the generator)');

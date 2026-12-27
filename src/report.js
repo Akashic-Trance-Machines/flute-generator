@@ -1,6 +1,7 @@
 // Plain-text build sheet for a design (used by the CLI and the web app download).
 
 import { SCALES } from './music.js';
+import { PATTERNS, MARKS, FINISHES, decorDepth } from './decor.js';
 
 const HEAD_WORD = { clarinet: 'clarinet', fipple: 'fipple', whistle: 'whistle', naf: 'native' };
 
@@ -35,6 +36,10 @@ export function report(design) {
     L.push(`- Body joints are glued: ${spec.joint.length} mm overlap, tenon Ø ${f1(2 * j.tenonR)} mm, socket Ø ${f1(2 * j.socketR)} mm, ` + (j.flush ? 'outside straight' : `outside swells smoothly to Ø ${f1(2 * j.outerR)} mm`) + '. Body pieces print standing on their socket end, with support for the small ledge inside the socket.');
   }
   if (spec.holeChamfer > 0) L.push(`- Finger holes have a ${spec.holeChamfer} mm chamfer for comfort`);
+  for (const i of design.decor || []) {
+    const what = i.type === 'mark' ? `Root note marking on the back (${MARKS[spec.decor.mark].toLowerCase()})` : `Ring "${PATTERNS[i.pattern].name}"${PATTERNS[i.pattern].seeded ? ` no. ${spec.decor.seed}` : ''}`;
+    L.push(`- ${what}: ${FINISHES[i.finish].toLowerCase()}, ${decorDepth(i.finish)} mm ${i.finish === 'raised' ? 'high' : 'deep'}, middle ${f1(i.z)} mm from the top`);
+  }
   L.push(`- Length ${f1(design.totalLength)} mm` + (spec.head === 'clarinet' ? ' (body, without the mouthpiece)' : ''));
   L.push('');
   L.push('## Notes and fingering');
@@ -64,6 +69,13 @@ export function report(design) {
     L.push('## Check');
     L.push('');
     for (const w of warnings) L.push(`- ${w}`);
+    L.push('');
+  }
+  if ((design.decor || []).some((i) => i.finish === 'two')) {
+    L.push('## Printing in two colours');
+    L.push('');
+    L.push('Open the 3MF file: the flute and its decoration are two parts of one object. Give the decoration its own filament. Or load the STL file and its "-colour2" STL together, as parts of one object, without moving them.');
+    L.push('Do not print the main STL on its own: it has recesses where the second colour goes.');
     L.push('');
   }
   L.push('## Tuning after printing');

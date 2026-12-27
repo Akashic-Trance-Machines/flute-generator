@@ -32,7 +32,7 @@ npm start
 
 Then open http://localhost:5173.
 
-The settings are grouped in tabs: *Tuning*, *Mouthpiece*, *Fingering*, *Body* and *Print settings*.
+The settings are grouped in tabs: *Tuning*, *Mouthpiece*, *Fingering*, *Body*, *Decoration* and *Print*.
 The Mouthpiece tab shows only the settings of the chosen mouthpiece. Opening it switches the big
 view to *Mouthpiece*: a section drawing of the head (also a button next to *Assembled*). Each
 dimension has a numbered badge matching its setting; point at one to highlight the other, or click
@@ -176,6 +176,29 @@ thin ties every 35 mm of height, so tall pieces cannot be knocked over. The ties
 the glued surfaces, and narrow to a neck where they meet a piece: snip them with side cutters and sand the spot.
 Download `…-tied.stl` for the whole set; the single pieces are still there for reprints.
 
+## Decoration
+
+The *Decoration* tab puts a root note marking and pattern rings on the body.
+
+- **Root note**, on the back near the foot: plain letters (`G4`), a medallion, letters between two
+  rings, or the note with the name of the scale (or your own text) under it. The letters stand upright
+  when you hold the flute with the mouth end up.
+- **Pattern rings**, below the head and above the holes, each with its own pattern: stepped peaks,
+  double zigzag, teeth, nested diamonds, water, spirals, chevrons, feathers, key, snake, dots, suns,
+  bird tracks, eyes and random beadwork, where every number gives another pattern.
+
+The marking and the rings each have a finish:
+
+- *Two colours, flush*: an inlay 0.8 mm deep in a second colour. It downloads as a 3MF file with the
+  flute and the decoration as two aligned parts: give the decoration its own filament. The same comes
+  as two STL files (`….stl` and `…-colour2.stl`). Do not print the main STL alone, it has recesses.
+- *Raised* (0.6 mm) and *Engraved* (0.6 mm): one filament, also good for painting.
+
+Pieces print standing up, so a two-colour ring changes filament on every layer: 12 mm of pattern plus
+its borders is about 80 layers of 0.2 mm. The decoration stays clear of finger holes, joints, ties and
+the part of the foot that is sanded for tuning, and never touches the bore, so the tuning is the same.
+When there is no room (a short whistle has space for one ring) the app says so.
+
 ## Tuning after printing
 
 The pitch model is physics, not measurement: expect the first print to be close, not perfect.
@@ -260,7 +283,8 @@ STL files you generate yourself are yours.
 - `src/music.js` – notes, scales (including quarter-tone maqam scales), temperaments
 - `src/acoustics.js` – transmission-line model of bore, tone holes, window and reed
 - `src/design.js` – hole placement, ergonomics, body joints, tuning analysis
-- `src/geometry.js` – solid models (Manifold), STL and ZIP export
+- `src/decor.js` – patterns, letters and where the decoration goes
+- `src/geometry.js` – solid models (Manifold), STL, 3MF and ZIP export
 - `src/presets.js` – ready-made instruments
 - `web/` – the app and the gallery; `server.mjs` serves it
 - `tools/gallery-add.mjs` – adds a flute to the gallery

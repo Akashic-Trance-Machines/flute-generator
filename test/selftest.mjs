@@ -4,7 +4,8 @@ import Module from 'manifold-3d';
 import { resonances, air, playedFrequency } from '../src/acoustics.js';
 import { designInstrument, analyseTuning, calibrateFromPlainTube, buildModel, layoutHead, completeSpec, fingering, upperMultiple, holeAdvice, windwayDip } from '../src/design.js';
 import { holeAfter } from '../src/filing.js';
-import { createGeometry } from '../src/geometry.js';
+import { createGeometry, partFiles } from '../src/geometry.js';
+import { PATTERNS, MARKS, decorDepth } from '../src/decor.js';
 import { centsBetween } from '../src/music.js';
 import { PRESETS } from '../src/presets.js';
 import { detectPitch, harmonics } from '../web/tuner.js';
@@ -266,6 +267,59 @@ for (const [id, p] of Object.entries(PRESETS)) {
   }
   const h = harmonics(spec, sr, fft, 300, 3);
   check('tuner measures harmonic levels', Math.abs(h[1].rel + 6) < 0.6 && Math.abs(h[2].rel + 20) < 0.6 && Math.abs(h[2].cents) < 2, h.map((x) => `${x.n}: ${x.rel.toFixed(1)} dB ${x.cents.toFixed(1)} c`).join(', '));
+}
+
+// Decoration: every pattern and marking builds, stays off the bore and out of the way of
+// holes and joints, and two colours together are exactly the undecorated part.
+{
+  const base = PRESETS['kaval-g-gypsy-template'];
+  const bore = (mesh) => {
+    let r = Infinity;
+    for (let i = 0; i < mesh.positions.length; i += 3) r = Math.min(r, Math.hypot(mesh.positions[i], mesh.positions[i + 1]));
+    return r;
+  };
+  const same = (st) => Math.abs(st.volume + st.inkVolume - st.plainVolume) < 0.05;
+  for (const id of Object.keys(PATTERNS)) {
+    const bad = [];
+    for (const ringFinish of ['two', 'raised', 'engraved']) for (const ringSwap of [false, true]) {
+      const d = designInstrument({ ...base, decor: { ringHead: id, ringHoles: id, ringFinish, ringSwap } });
+      if (d.decor.length !== 2) bad.push(`${ringFinish}: ${d.decor.length} rings`);
+      const b = geo.buildPart(d, d.parts.find((p) => p.id === d.decor[0].part));
+      const ok = b.stats.status === 'NoError' && b.stats.pieces === 1 && bore(b.assembled) > base.bore / 2 - 0.05;
+      const inkOk = ringFinish !== 'two' || (same(b.stats) && b.stats.inkStatus === 'NoError' && bore(b.ink) > d.head.bodyOD / 2 - decorDepth('two') - 0.05);
+      if (!ok || !inkOk) bad.push(`${ringFinish}/${ringSwap}: ${JSON.stringify(b.stats)}`);
+    }
+    check(`pattern ${id}: builds in every finish`, !bad.length, bad.join(' '));
+  }
+  for (const note of ['G', 'C#']) for (const mark of Object.keys(MARKS)) {
+    const bad = [];
+    for (const markFinish of ['two', 'raised', 'engraved']) {
+      const d = designInstrument({ ...base, key: { note, octave: 4 }, decor: { mark, markFinish } });
+      const at = d.decor[0];
+      const b = at && geo.buildPart(d, d.parts.find((p) => p.id === at.part));
+      if (!b || b.stats.pieces !== 1 || b.stats.status !== 'NoError' || (b.ink && !same(b.stats))) bad.push(`${markFinish}: ${JSON.stringify(b?.stats)}`);
+    }
+    {
+      const d = designInstrument({ ...base, key: { note, octave: 4 }, decor: { mark, markFinish: 'two' } });
+      const ink = geo.buildPart(d, d.parts.find((p) => p.id === d.decor[0].part)).ink;
+      let front = 0;
+      for (let i = 1; i < ink.positions.length; i += 3) if (ink.positions[i] > 0) front++;
+      if (mark !== 'rings' && front) bad.push(`${front} points on the front`);
+    }
+    check(`marking ${mark} ${note}: on the back, builds in every finish`, !bad.length, bad.join(' '));
+  }
+  for (const [id, preset] of Object.entries(PRESETS)) {
+    const plain = designInstrument(preset);
+    const d = designInstrument({ ...preset, decor: { mark: 'letters', markFinish: 'two', ringHead: 'steps', ringHoles: 'teeth' } });
+    const clash = d.decor.filter((i) => d.holes.some((h) => (i.type === 'ring' || h.side === 'back') && Math.abs(h.z - i.z) < i.half + h.d / 2));
+    const refused = d.warnings.filter((w) => /^No room/.test(w));
+    const tied = geo.buildTiedGroup(d, d.parts);
+    const ok = !clash.length && d.decor.length + refused.length === 3 && d.notes.every((n, i) => n.predicted === plain.notes[i].predicted) && (!tied || (tied.stats.pieces === 1 && (tied.inkPrint || !d.decor.length)));
+    check(`${id}: decoration placed clear of the holes, tuning unchanged`, ok, `${d.decor.map((i) => `${i.pattern || 'mark'} at ${i.z.toFixed(0)}`).join(', ')}${refused.length ? '; ' + refused.join(' ') : ''}`);
+  }
+  const d = designInstrument({ ...base, decor: { ringHead: 'suns' } });
+  const files = partFiles('x', geo.buildPart(d, d.parts.find((p) => p.id === d.decor[0].part)), d.spec.decor);
+  check('two colours download as 3MF and two STL files', files.map((f) => f.name).join() === 'x-2colours.3mf,x.stl,x-colour2.stl' && files.every((f) => f.data.length > 1000));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

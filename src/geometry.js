@@ -9,6 +9,7 @@
 // with break-off ties so tall pieces cannot be knocked over.
 
 import { beakLayout, windwayBend, windwayShape, dWindwayHeight, windwayArchRadius, windowBowShift } from './design.js';
+import { ringLayers, ringBorders, markShape, decorDepth } from './decor.js';
 
 const SEG = 96; // facets around the main tube
 const HOLE_SEG = 48;
@@ -16,7 +17,7 @@ const HOLE_SEG = 48;
 const ductParams = (spec) => (spec.head === 'naf' ? spec.naf : spec.head === 'whistle' ? spec.whistle : spec.fipple);
 
 export function createGeometry(wasm) {
-  const { Manifold } = wasm;
+  const { Manifold, CrossSection } = wasm;
   let trash = [];
   const T = (m) => {
     trash.push(m);
@@ -406,6 +407,88 @@ export function createGeometry(wasm) {
     return solid;
   }
 
+  // ------------------------------------------------------------ decoration
+  // Flat shapes are drawn as [z, a] (a = mm round the tube from the front,
+  // or from the back for the root note marking), cut into two halves,
+  // extruded and bent round the tube. Halves meet at the sides, where equal edges join exactly.
+  const ccw = (poly) => {
+    let area = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const [x0, y0] = poly[i];
+      const [x1, y1] = poly[(i + 1) % poly.length];
+      area += x0 * y1 - x1 * y0;
+    }
+    return area < 0 ? [...poly].reverse() : poly;
+  };
+  const flat = (polys) => T(new CrossSection(polys.map(ccw), 'NonZero'));
+  function paint(layers) {
+    let cs = null;
+    for (const l of layers) cs = !cs ? flat(l.polys) : T(l.cut ? cs.subtract(flat(l.polys)) : cs.add(flat(l.polys)));
+    return cs;
+  }
+  // Bend a flat shape round radius R, from radius r0 to r1, at height z.
+  function wrap(cs, R, r0, r1, z) {
+    const quarter = (Math.PI * R) / 2;
+    const halves = [];
+    for (const side of [0, 1]) {
+      const a0 = side ? quarter : -quarter;
+      const half = T(cs.intersect(flat([[[-500, a0], [500, a0], [500, a0 + 2 * quarter], [-500, a0 + 2 * quarter]]])));
+      if (half.isEmpty()) continue;
+      const slab = T(T(Manifold.extrude(half, r1 - r0)).refineToLength(1.6));
+      halves.push(
+        T(
+          slab.warp((v) => {
+            const [zz, a, h] = v;
+            const t = a / R;
+            const r = r0 + h;
+            v[0] = r * Math.sin(t);
+            v[1] = r * Math.cos(t);
+            v[2] = z + zz;
+          }),
+        ),
+      );
+    }
+    return uni(halves);
+  }
+  function decorShape(design, item, R) {
+    const { spec } = design;
+    const C = 2 * Math.PI * R;
+    const band = (z0, z1) => [[z0, -C], [z1, -C], [z1, C], [z0, C]];
+    if (item.type === 'mark') {
+      const m = markShape(spec, item.scale);
+      // drawn from a = 0; decorate() turns it to the back
+    return paint([...m.layers, ...(m.rings.length ? [{ cut: false, polys: m.rings.map(([a, b]) => band(a, b)) }] : [])]);
+    }
+    const h = spec.decor.ringHeight;
+    const cs = paint(ringLayers(item.pattern, C, h, spec.decor.seed).map((l) => ({ cut: l.cut, polys: l.polys.map((p) => p.map(([a, z]) => [z, a])) })));
+    const borders = ringBorders(h).map(([a, b]) => band(a, b));
+    const trimmed = T(cs.intersect(flat([band(-h / 2 - 0.05, h / 2 + 0.05)]))); // round line ends stay inside the ring
+    if (!spec.decor.ringSwap) return T(trimmed.add(flat(borders)));
+    return T(flat([band(borders[0][0][0] - 0.8, borders[1][1][0] + 0.8)]).subtract(T(trimmed.add(flat(borders)))));
+  }
+  /** Put the decoration on a part: { main, ink }; ink is the second colour, or null. */
+  function decorate(design, part, solid) {
+    let main = solid;
+    const inks = [];
+    const R = design.head.bodyOD / 2;
+    for (const item of design.decor || []) {
+      if (item.part !== part.id) continue;
+      const cs = decorShape(design, item, R);
+      const depth = decorDepth(item.finish);
+      const place = (r0, r1) => {
+        const m = wrap(cs, R, r0, r1, item.z);
+        return item.type === 'mark' ? T(m.rotate([0, 0, 180])) : m;
+      };
+      if (item.finish === 'raised') main = T(main.add(place(R - 0.4, R + depth)));
+      else {
+        const tool = place(R - depth, R + 1);
+        if (item.finish === 'two') inks.push(T(main.intersect(tool)));
+        main = sub(main, tool);
+      }
+    }
+    return { main, ink: inks.length ? uni(inks) : null };
+  }
+
   // ---------------------------------------------------------------- public
   function build(design, part) {
     switch (part.kind) {
@@ -431,11 +514,11 @@ export function createGeometry(wasm) {
   const flipped = (part) => part.kind === 'body' && part.topEnd !== 'socket' && part.topEnd !== 'barrel';
 
   /** Re-orient a part for printing: standing on the bed, socket end down. */
-  function printable(solid, part) {
-    let s = solid;
-    if (part.kind === 'naf-block') s = T(s.rotate([90, 0, 0]));
-    else if (flipped(part)) s = T(s.rotate([180, 0, 0]));
-    const b = s.boundingBox();
+  // `ref`: centre on this solid instead, so the colours of one part stay aligned.
+  function printable(solid, part, ref = solid) {
+    const turn = (m) => (part.kind === 'naf-block' ? T(m.rotate([90, 0, 0])) : flipped(part) ? T(m.rotate([180, 0, 0])) : m);
+    const s = turn(solid);
+    const b = turn(ref).boundingBox();
     return T(s.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, -b.min[2]]));
   }
 
@@ -450,6 +533,7 @@ export function createGeometry(wasm) {
       if (part.topEnd === 'tenon') out.push([part.z0 - 1, part.z0 + jl + 2]);
       if (part.botEnd === 'tenon') out.push([part.z1 - jl - 2, part.z1 + 1]);
       out.push([part.z0 - 1, part.z0 + 3], [part.z1 - 3, part.z1 + 1]);
+      for (const i of design.decor || []) if (i.part === part.id) out.push([i.z - i.half - 1.5, i.z + i.half + 1.5]);
     } else if (part.kind === 'fipple-head') {
       out.push([-1, 4], [head.zPlug - 3, head.zRampEnd + 3], [head.headLength - 3, head.headLength + 1]);
     } else if (part.kind === 'naf-head') {
@@ -488,9 +572,11 @@ export function createGeometry(wasm) {
       const items = parts
         .filter((p) => !p.ghost && p.kind !== 'naf-block' && p.kind !== 'mouthpiece-ghost')
         .map((part) => {
-          const solid = printable(build(design, part), part);
+          const plain = build(design, part);
+          const { main, ink } = decorate(design, part, plain);
+          const solid = printable(main, part, plain);
           const b = solid.boundingBox();
-          return { part, solid, height: b.max[2], width: Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]), keep: tieKeepOut(design, part) };
+          return { part, solid, ink: ink && printable(ink, part, plain), height: b.max[2], width: Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]), keep: tieKeepOut(design, part) };
         });
       if (items.length < 2) return null;
       // Tallest piece second, so it gets three neighbours; the rest by falling height.
@@ -540,10 +626,13 @@ export function createGeometry(wasm) {
       const placed = order.map((it) => T(it.solid.translate([it.x, it.y, 0])));
       let group = uni([...placed, ...ties]);
       const b = group.boundingBox();
-      group = T(group.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, 0]));
+      const centre = [-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, 0];
+      group = T(group.translate(centre));
+      const inks = order.filter((it) => it.ink).map((it) => T(T(it.ink.translate([it.x, it.y, 0])).translate(centre)));
       const bb = group.boundingBox();
       return {
         print: meshData(group),
+        inkPrint: inks.length ? meshData(uni(inks)) : null, // second colour, same position
         members: order.map((it) => it.part.id),
         ties: ties.length,
         stats: {
@@ -580,15 +669,17 @@ export function createGeometry(wasm) {
 
   /**
    * Build one part.
-   * @returns { assembled, print, stats } — mesh data in instrument and in print orientation
+   * @returns { assembled, print, stats } — mesh data in instrument and in print orientation;
+   * with a two-colour decoration also { ink, inkPrint }, the second colour in the same places
    */
   function buildPart(design, part) {
     try {
-      const solid = build(design, part);
+      const plain = build(design, part);
+      const { main: solid, ink } = decorate(design, part, plain);
       const assembled = meshData(solid);
-      const flat = printable(solid, part);
-      const print = meshData(flat);
-      const b = flat.boundingBox();
+      const standing = printable(solid, part, plain);
+      const print = meshData(standing);
+      const b = standing.boundingBox();
       const stats = {
         volume: solid.volume(),
         genus: solid.genus(),
@@ -597,7 +688,9 @@ export function createGeometry(wasm) {
         size: [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]],
         triangles: assembled.indices.length / 3,
       };
-      return { assembled, print, stats };
+      const second = ink && { ink: meshData(ink), inkPrint: meshData(printable(ink, part, plain)) };
+      if (ink) Object.assign(stats, { inkVolume: ink.volume(), plainVolume: plain.volume(), inkStatus: String(ink.status()) });
+      return { assembled, print, stats, ...second };
     } finally {
       for (const m of trash) {
         try {
@@ -653,6 +746,48 @@ export function toSTL({ positions, indices }, name = 'flute') {
     o += 2;
   }
   return new Uint8Array(buf);
+}
+
+/**
+ * 3MF file (a ZIP) with one object made of several aligned parts: [{ name, mesh, color }].
+ * Slicers open it as one object, each part ready to get its own filament.
+ */
+export function to3MF(name, parts) {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const n = (v) => String(Math.round(v * 1e4) / 1e4);
+  const xml = ['<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<resources>\n<basematerials id="1">'];
+  for (const p of parts) xml.push(`<base name="${esc(p.name)}" displaycolor="${p.color.toUpperCase()}FF"/>`);
+  xml.push('</basematerials>\n');
+  parts.forEach((p, i) => {
+    xml.push(`<object id="${i + 2}" type="model" name="${esc(p.name)}" pid="1" pindex="${i}"><mesh><vertices>\n`);
+    const v = p.mesh.positions;
+    for (let k = 0; k < v.length; k += 3) xml.push(`<vertex x="${n(v[k])}" y="${n(v[k + 1])}" z="${n(v[k + 2])}"/>`);
+    xml.push('\n</vertices><triangles>\n');
+    const t = p.mesh.indices;
+    for (let k = 0; k < t.length; k += 3) xml.push(`<triangle v1="${t[k]}" v2="${t[k + 1]}" v3="${t[k + 2]}"/>`);
+    xml.push('\n</triangles></mesh></object>\n');
+  });
+  const id = parts.length + 2;
+  xml.push(`<object id="${id}" type="model" name="${esc(name)}"><components>${parts.map((_, i) => `<component objectid="${i + 2}"/>`).join('')}</components></object>\n</resources>\n<build><item objectid="${id}"/></build>\n</model>\n`);
+  return toZip([
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>' },
+    { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>' },
+    { name: '3D/3dmodel.model', data: xml.join('') },
+  ]);
+}
+
+/**
+ * Print files of one built part (or the tied group). One colour: a single STL. Two colours:
+ * a 3MF with both colours, and the same as two STL files that line up.
+ */
+export function partFiles(stem, item, decor, name = 'flute') {
+  const files = [{ name: `${stem}.stl`, data: toSTL(item.print, name) }];
+  if (!item.inkPrint) return files;
+  return [
+    { name: `${stem}-2colours.3mf`, data: to3MF(name, [{ name: 'Flute', mesh: item.print, color: decor.baseColor || '#D9A56C' }, { name: 'Decoration', mesh: item.inkPrint, color: decor.color }]) },
+    ...files,
+    { name: `${stem}-colour2.stl`, data: toSTL(item.inkPrint, `${name} colour 2`) },
+  ];
 }
 
 /** Minimal ZIP archive (stored, no compression) from [{name, data: Uint8Array}]. */

@@ -7,6 +7,7 @@
 
 import { buildTargets, centsBetween } from './music.js';
 import { residual, playedFrequency, resonances, bisect, air } from './acoustics.js';
+import { decorLayout } from './decor.js';
 import { holeAfter, addOps, shapeText, TECHNIQUES } from './filing.js';
 
 // ---------------------------------------------------------------- defaults
@@ -114,6 +115,22 @@ export function defaultSpec(head = 'clarinet') {
       socketDepth: 18,
       mouthpieceBore: 15,
       pullOut: 1.5, // designed with the mouthpiece pulled out this far
+    },
+    // Decoration on the outside of the body (src/decor.js); it never touches the bore.
+    // Finishes: 'two' (flush, second colour), 'raised' or 'engraved'.
+    decor: {
+      mark: 'none', // root note: 'letters' | 'medallion' | 'rings' | 'scale'
+      markFinish: 'raised',
+      markSize: 10, // letter height in mm
+      markText: '', // second line of 'scale'; empty = name of the scale
+      ringHead: 'none', // pattern of the ring below the head
+      ringHoles: 'none', // pattern of the ring above the holes
+      ringFinish: 'two',
+      ringHeight: 12, // mm of pattern; the border lines add about a third
+      ringSwap: false, // swap the two colours inside the ring
+      seed: 7, // random beadwork
+      baseColor: null, // preview colours; null = wood
+      color: '#3a2418',
     },
     cal: {
       windowFactor: 1.0, // scales the acoustic length of the window (flutes)
@@ -845,6 +862,8 @@ export function designInstrument(partialSpec) {
     const over = head.headOD / 2 - (spec.bore / 2 + ductParams(spec).windwayHeightOut);
     if (over < 1.6) warnings.push(`Only ${over.toFixed(1)} mm of material over the windway: use a thicker wall, or a head wider than the body.`);
   }
+  const decor = decorLayout({ spec, head, holes, parts, footAllowance });
+  warnings.push(...decor.warnings);
   const ratio = (sol.zFoot - head.zAcoustic0) / spec.bore;
   if (ratio > 45) warnings.push('Very long for this bore: the low notes will be weak. Try a wider bore.');
   if (ratio < 12) warnings.push('Very short for this bore: the upper notes may be unstable. Try a narrower bore.');
@@ -861,6 +880,7 @@ export function designInstrument(partialSpec) {
     totalLength: zFoot,
     soundingLength: zTuned - head.zAcoustic0,
     parts,
+    decor: decor.items,
     warnings: [...new Set(warnings)],
   };
 }
